@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Каталог — Окутано</title>
+<meta name="description" content="Каталог керамики ручной работы Окутано: вазы, кашпо, подарочные сертификаты.">
+<meta name="theme-color" content="#550509">
+<link rel="icon" href="assets/img/logo-square.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="catalog">
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Главная</a><span>→</span><span>Каталог</span></div>
+    <div class="section__head" style="margin-bottom:0">
+      <h1 class="h-xl rv">Каталог</h1>
+      <p class="lead rv d1">Каждое изделие сделано вручную и существует в одном экземпляре. Если понравилось проданное — напишите, я сделаю похожее под заказ.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-bottom:clamp(80px,10vw,140px)">
+  <div class="wrap">
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- карточка товара -->
+<div class="modal" id="productModal" role="dialog" aria-label="Товар">
+  <div class="modal__bg" data-modal-close></div>
+  <div class="modal__box">
+    <button class="modal__close" data-modal-close aria-label="Закрыть"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="modal__img"><img alt=""></div>
+    <div class="modal__info"></div>
+  </div>
+</div>
+
+<script src="assets/js/products.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+(() => {
+  const P = window.PRODUCTS;
+  const LABEL = { 'Подарочные сертификаты': 'Сертификаты' };
+  const cats = ['Все', ...[...new Set(P.map((p) => p.cat))].sort((a, b) => (a === 'Подарочные сертификаты') - (b === 'Подарочные сертификаты'))];
+  const filters = document.getElementById('filters');
+  const grid = document.getElementById('grid');
+  let cat = decodeURIComponent(location.hash.slice(1)) || 'Все';
+  if (!cats.includes(cat)) cat = 'Все';
+  let onlyStock = false;
+
+  const isOut = (p) => p.stock === 0;
+
+  function renderFilters() {
+    filters.innerHTML = cats.map((c) => {
+      const n = c === 'Все' ? P.length : P.filter((p) => p.cat === c).length;
+      return `<button class="chip ${c === cat ? 'is-active' : ''}" data-cat="${c}">${LABEL[c] || c}<sup>${n}</sup></button>`;
+    }).join('') + `<label class="toggle"><input type="checkbox" id="stock" ${onlyStock ? 'checked' : ''}>В наличии</label>`;
+  }
+
+  function title(p) {
+    if (p.cat === 'Подарочные сертификаты') return p.price ? 'Сертификат на ' + rub(p.price) : 'Сертификат на занятие';
+    return p.title;
+  }
+
+  function renderGrid() {
+    let list = P.filter((p) => cat === 'Все' || p.cat === cat);
+    if (onlyStock) list = list.filter((p) => !isOut(p));
+    const isCert = (p) => p.cat === 'Подарочные сертификаты';
+    list = [...list].sort((a, b) => isCert(a) - isCert(b) || isOut(a) - isOut(b));
+    if (!list.length) { grid.innerHTML = '<div class="empty">Сейчас здесь пусто — но можно заказать похожее изделие в <a href="https://t.me/okutanokz" style="text-decoration:underline">Telegram</a></div>'; return; }
+    grid.innerHTML = list.map((p, i) => `
+      <article class="card ${isOut(p) ? 'is-out' : ''}" style="animation-delay:${Math.min(i, 12) * 50}ms">
+        <div class="card__img" data-open="${p.id}">
+          <img src="${p.img}" alt="${p.title}" loading="lazy">
+          ${isOut(p) ? '<span class="badge badge--out">Продано · под заказ</span>' : p.stock === 1 ? '<span class="badge badge--one">Единственный экземпляр</span>' : ''}
+          ${isOut(p) ? '' : `<button class="card__quick" data-add="${p.id}" aria-label="В корзину">${ICONS.bag}</button>`}
+        </div>
+        <div class="card__body">
+          <div class="card__top"><h3 class="card__title">${title(p)}</h3><span class="card__price">${p.price ? rub(p.price) : ''}</span></div>
+          <div class="card__meta">${p.desc ? p.desc.replace('Высота', 'В').replace('Диаметр', 'Ø') + ' см' : LABEL[p.cat] || p.cat}</div>
+        </div>
+      </article>`).join('');
+  }
+
+  const toItem = (p) => ({ key: p.id, title: title(p), meta: p.sku ? 'арт. ' + p.sku : '', price: p.price, img: p.img, max: p.stock });
+
+  filters.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    cat = b.dataset.cat;
+    history.replaceState(null, '', cat === 'Все' ? location.pathname : '#' + cat);
+    renderFilters(); renderGrid();
+  });
+  filters.addEventListener('change', (e) => { if (e.target.id === 'stock') { onlyStock = e.target.checked; renderGrid(); } });
+
+  const modal = document.getElementById('productModal');
+  function openProduct(p) {
+    modal.querySelector('.modal__img img').src = p.img;
+    modal.querySelector('.modal__img img').alt = p.title;
+    const dims = (p.desc || '').split(' · ').filter(Boolean).map((s) => {
+      const [k, ...v] = s.split(' '); return `<dt>${k}</dt><dd>${v.join(' ')}${/\d$/.test(v.join(' ')) ? ' см' : ''}</dd>`;
+    }).join('');
+    modal.querySelector('.modal__info').innerHTML = `
+      <span class="eyebrow">${LABEL[p.cat] || p.cat}</span>
+      <h3 class="h-m">${title(p)}</h3>
+      <div class="modal__price">${p.price ? rub(p.price) : 'Стоимость по запросу'}</div>
+      ${dims || p.sku ? `<dl>${dims}${p.sku ? `<dt>Артикул</dt><dd>${p.sku}</dd>` : ''}</dl>` : ''}
+      ${p.text ? `<div class="modal__note">${p.text}</div>` : ''}
+      <div class="modal__note">Изделие ручной работы: небольшие отличия в цвете и фактуре — часть его характера.</div>
+      <div class="modal__actions">
+        ${isOut(p)
+          ? `<a class="btn" href="https://t.me/okutanokz" target="_blank" rel="noopener">Заказать похожее ${ICONS.arrow}</a>`
+          : `<button class="btn" data-add="${p.id}">В корзину ${ICONS.arrow}</button>`}
+        <button class="btn btn--ghost" data-modal-close>Назад к каталогу</button>
+      </div>`;
+    openModal(modal);
+  }
+
+  document.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]');
+    if (add) { e.stopPropagation(); addToCart(toItem(P.find((p) => p.id === add.dataset.add))); return; }
+    const o = e.target.closest('[data-open]');
+    if (o) openProduct(P.find((p) => p.id === o.dataset.open));
+  });
+  addEventListener('hashchange', () => { const c = decodeURIComponent(location.hash.slice(1)); if (cats.includes(c)) { cat = c; renderFilters(); renderGrid(); } });
+
+  renderFilters(); renderGrid();
+})();
+</script>
+</body>
+</html>
