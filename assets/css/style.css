@@ -1,4 +1,5 @@
 /* ОКУТАНО — мастерская интерьерной керамики */
+@font-face{font-family:'Kosko';src:url('../fonts/Kosko.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 :root{
   --bg:#F4EEE6;
   --paper:#FBF8F3;
@@ -14,7 +15,7 @@
   --radius:22px;
   --arch:999px 999px 22px 22px;
   --ease:cubic-bezier(.22,.8,.24,1);
-  --serif:'Cormorant',Georgia,serif;
+  --serif:'Kosko','Manrope',Georgia,serif;
   --sans:'Manrope',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
   --wrap:min(1240px,100% - 32px);
 }
@@ -212,16 +213,15 @@ body::after{content:"";position:fixed;inset:-50%;z-index:100;pointer-events:none
 /* шаги процесса */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:clamp(60px,7vw,100px);counter-reset:st;position:relative}
 .steps::before{content:"";position:absolute;top:27px;left:28px;right:28px;height:1px;background:rgba(255,255,255,.18)}
-.steps .progress{position:absolute;top:27px;left:28px;height:1px;background:var(--honey);width:0;transition:width 2s var(--ease)}
-.steps.is-in .progress{width:calc(100% - 56px)}
+
 .step{position:relative;padding-right:28px}
 .step__n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);font-family:var(--serif);font-size:24px;position:relative;transition:background .6s,color .6s}
-.steps.is-in .step__n{background:var(--honey);color:var(--wine);box-shadow:none}
-.steps.is-in .step:nth-child(3) .step__n{transition-delay:.5s}.steps.is-in .step:nth-child(4) .step__n{transition-delay:1s}.steps.is-in .step:nth-child(5) .step__n{transition-delay:1.5s}
+
+
 .step h4{margin:22px 0 8px;font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.1}
 .step p{margin:0;color:rgba(251,248,243,.65);font-size:15px}
 .step small{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:99px;background:rgba(243,195,116,.14);color:var(--honey);font-size:12px;font-weight:600}
-@media (max-width:900px){.steps{grid-template-columns:1fr;gap:34px}.steps::before,.steps .progress{top:28px;bottom:28px;left:27px;right:auto;width:1px;height:auto}.steps .progress{height:0;transition:height 2s var(--ease)}.steps.is-in .progress{width:1px;height:calc(100% - 56px)}.step{padding:0 0 0 80px}.step__n{position:absolute;left:0;top:0}.step h4{margin-top:10px}}
+@media (max-width:900px){.steps{grid-template-columns:1fr;gap:34px}.steps::before,.step{padding:0 0 0 80px}.step__n{position:absolute;left:0;top:0}.step h4{margin-top:10px}}
 
 /* сертификат */
 .cert{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,6vw,90px);align-items:center;background:var(--honey);border-radius:clamp(24px,3vw,40px);padding:clamp(28px,5vw,70px);overflow:hidden;position:relative;color:var(--wine)}
@@ -424,3 +424,66 @@ html,body{overflow-x:clip}
   .badge{top:8px;left:8px;padding:4px 9px;font-size:10px}
   .hero__cta .btn{height:50px;padding:0 22px}
 }
+
+/* ===== правки v2 ===== */
+/* Kosko — только regular, без курсива */
+.h-xl,.h-l,.h-m,.hero__title,.cat__name,.price-card h3,.price-card .price,.step h4,.acc__q,.quote,.sign b,.card__title,.modal__price,.drawer__head h3,.line h6,.total b,.fact b,.footer__contact a,.footer__big,.seg span b,.prose h2,.marquee span{font-weight:400;font-style:normal;letter-spacing:0}
+.h-l em,.h-m em,.h-xl em,.hero__title .ln:nth-child(2) span,.quote,.sign b,.marquee span{font-style:normal}
+.h-xl{font-size:clamp(50px,8.4vw,128px);line-height:1}
+.h-l{font-size:clamp(36px,5vw,70px);line-height:1.02}
+.h-m{font-size:clamp(26px,2.8vw,38px)}
+.hero__title{font-size:clamp(58px,10vw,164px);line-height:.92}
+.price-card .price,.modal__price,.total b,.fact b{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+.price-card .price{font-size:40px}
+.fact b{font-size:clamp(36px,4vw,52px)}
+.quote{font-size:clamp(22px,2vw,28px);line-height:1.3}
+.footer__contact a{font-family:var(--sans);font-size:20px;font-weight:500}
+
+/* шапка — всегда на месте и всегда читаемая */
+.header__bar,.header.is-solid .header__bar,.header--solid .header__bar{background:rgba(251,248,243,.88);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 40px -20px rgba(42,30,25,.35);color:var(--ink);transform:none!important;height:72px}
+.logo img{width:auto;height:56px;border-radius:0;object-fit:contain}
+.logo--light img{height:84px;filter:brightness(0) invert(1) sepia(.25);opacity:.95}
+@media (max-width:760px){.logo img{height:50px}.header__bar{height:66px}}
+
+/* мобильное меню — плавно и открывается, и закрывается */
+.menu{transition:clip-path .8s var(--ease),visibility 0s linear .8s}
+.menu.is-open{transition:clip-path .8s var(--ease),visibility 0s}
+.menu nav a{transition:opacity .45s var(--ease),transform .6s var(--ease)}
+.menu__foot{opacity:0;transform:translateY(20px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.menu.is-open .menu__foot{opacity:.85;transform:none;transition-delay:.3s}
+.menu__close{transition:transform .6s var(--ease),opacity .4s;opacity:0;transform:rotate(-90deg)}
+.menu.is-open .menu__close{opacity:1;transform:none;transition-delay:.2s}
+
+/* этапы мастер-класса */
+.step__n{z-index:2;font-family:var(--sans);font-weight:600;font-size:18px;line-height:1;font-variant-numeric:tabular-nums;padding-top:1px;transition:background .5s var(--ease),color .5s var(--ease),box-shadow .5s var(--ease)}
+.step__n::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(243,195,116,.55);opacity:0}
+.step__n.on{background:var(--honey);color:var(--wine);box-shadow:0 0 0 6px rgba(243,195,116,.14),0 0 34px 4px rgba(243,195,116,.55)}
+.step__n.on::after{animation:pulse 1.1s var(--ease)}
+@keyframes pulse{0%{opacity:1;box-shadow:0 0 0 0 rgba(243,195,116,.6)}100%{opacity:0;box-shadow:0 0 0 22px rgba(243,195,116,0)}}
+.step h4,.step p,.step small{transition:opacity .5s}
+.steps__fill{position:absolute;z-index:1;opacity:0;background:linear-gradient(90deg,var(--honey),#ffe2a8);box-shadow:0 0 12px rgba(243,195,116,.8);border-radius:2px;pointer-events:none}
+.steps__spark{position:absolute;left:0;top:0;z-index:1;width:0;height:0;pointer-events:none}
+.steps__spark::before{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#fff3d6;box-shadow:0 0 10px 3px #ffe2a8,0 0 28px 10px rgba(243,195,116,.75),0 0 60px 20px rgba(243,195,116,.3);opacity:0;transform:scale(.3);transition:opacity .3s,transform .3s var(--ease)}
+.steps__spark.is-on::before{opacity:1;transform:scale(1)}
+
+/* кнопка наверх */
+.to-top{position:fixed;right:20px;bottom:20px;z-index:65;width:60px;height:60px;border-radius:50%;background:rgba(251,248,243,.92);backdrop-filter:blur(8px);color:var(--wine);display:grid;place-items:center;box-shadow:0 12px 30px -12px rgba(42,30,25,.45);opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease),background .3s,color .3s}
+.to-top.is-on{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{background:var(--wine);color:var(--paper)}
+.to-top:hover .to-top__arr{transform:translateY(-3px)}
+.to-top__arr{transition:transform .4s var(--ease)}
+.to-top__ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.to-top__ring circle{fill:none;stroke:rgba(85,5,9,.14);stroke-width:2.5}
+.to-top__ring .to-top__bar{stroke:var(--clay);stroke-linecap:round;transition:stroke-dashoffset .15s linear}
+.to-top:hover .to-top__ring circle{stroke:rgba(255,255,255,.2)}
+.to-top:hover .to-top__ring .to-top__bar{stroke:var(--honey)}
+@media (max-width:760px){.to-top{right:14px;bottom:14px;width:52px;height:52px}}
+
+/* прелоадер */
+.preloader{position:fixed;inset:0;z-index:300;background:var(--bg);display:grid;place-items:center;transition:opacity .7s var(--ease),visibility 0s .7s}
+.preloader.is-done{opacity:0;visibility:hidden}
+.preloader__box{display:flex;flex-direction:column;align-items:center;gap:12px;transition:transform .7s var(--ease)}
+.preloader.is-done .preloader__box{transform:scale(.92) translateY(-10px)}
+.preloader__mark{width:84px;height:84px;animation:spin 2.4s linear infinite}
+.preloader__word{width:118px;height:auto;opacity:0;animation:fade .8s .15s forwards}
+.menu{z-index:110}

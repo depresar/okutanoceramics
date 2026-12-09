@@ -40,7 +40,7 @@
   header.className = 'header' + (home ? '' : ' header--solid');
   header.innerHTML = `
     <div class="header__bar">
-      <a class="logo" href="index.html" aria-label="Окутано — на главную"><img src="assets/img/logo-square.webp" alt="" width="44" height="44">Окутано</a>
+      <a class="logo" href="index.html" aria-label="Окутано — на главную"><img src="assets/img/logo-okutano.png" alt="Окутано — интерьерная керамика" width="216" height="170"></a>
       <nav class="nav">
         <a href="catalog.html" class="${page === 'catalog' ? 'is-active' : ''}">Каталог</a>
         <a href="${H}#about">Обо мне</a>
@@ -79,15 +79,26 @@
     if (e.target.closest('[data-menu-close]') || e.target.closest('.menu nav a')) toggleMenu(false);
   });
 
-  let lastY = 0;
+  /* ——— кнопка «наверх» с прогрессом прокрутки по контуру ——— */
+  const top = document.createElement('button');
+  top.className = 'to-top';
+  top.setAttribute('aria-label', 'Наверх');
+  top.innerHTML = `
+    <svg class="to-top__ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><circle class="to-top__bar" cx="30" cy="30" r="27"/></svg>
+    <svg class="to-top__arr" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
+  document.body.append(top);
+  const bar = top.querySelector('.to-top__bar');
+  const LEN = 2 * Math.PI * 27;
+  bar.style.strokeDasharray = LEN;
+  top.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
   const onScroll = () => {
-    const y = scrollY;
-    if (home) header.classList.toggle('is-solid', y > innerHeight * 0.7);
-    header.classList.toggle('is-hidden', y > 400 && y > lastY + 4);
-    if (y < lastY - 4) header.classList.remove('is-hidden');
-    lastY = y;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(scrollY / max, 1) : 0;
+    bar.style.strokeDashoffset = LEN * (1 - p);
+    top.classList.toggle('is-on', scrollY > innerHeight * 0.6);
   };
   addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
   onScroll();
 
   /* ——— футер ——— */
@@ -97,7 +108,7 @@
     <div class="wrap">
       <div class="footer__top">
         <div class="footer__brand">
-          <a class="logo" href="index.html"><img src="assets/img/logo-square.webp" alt="" width="44" height="44">Окутано</a>
+          <a class="logo logo--light" href="index.html"><img src="assets/img/logo-okutano.png" alt="Окутано — интерьерная керамика" width="216" height="170"></a>
           <p>Мастерская интерьерной керамики. Вазы, кашпо и горшки ручной работы — и мастер-классы, где вы сделаете свои.</p>
           ${socials()}
         </div>
@@ -297,8 +308,76 @@
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
   }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  window.observeReveal = (root = document) => root.querySelectorAll('.rv,.rv-img,.steps').forEach((el) => io.observe(el));
+  window.observeReveal = (root = document) => root.querySelectorAll('.rv,.rv-img').forEach((el) => io.observe(el));
   observeReveal();
+
+  /* ——— этапы: свечение бежит по линии от кружка к кружку ——— */
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  document.querySelectorAll('.steps').forEach((st) => {
+    const ns = [...st.querySelectorAll('.step__n')];
+    const fill = document.createElement('div');
+    const spark = document.createElement('div');
+    fill.className = 'steps__fill';
+    spark.className = 'steps__spark';
+    st.append(fill, spark);
+    let visible = false;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.35 }).observe(st);
+    const points = () => {
+      const r = st.getBoundingClientRect();
+      return ns.map((n) => { const b = n.getBoundingClientRect(); return { x: b.left + b.width / 2 - r.left, y: b.top + b.height / 2 - r.top }; });
+    };
+    const EASE = 'cubic-bezier(.5,0,.3,1)';
+    (async function loop() {
+      for (;;) {
+        while (!visible) await wait(250);
+        const P = points();
+        const last = P[P.length - 1];
+        const vert = Math.abs(last.x - P[0].x) < 4;
+        const total = vert ? last.y - P[0].y : last.x - P[0].x;
+        Object.assign(fill.style, vert
+          ? { left: P[0].x - 1 + 'px', top: P[0].y + 'px', width: '2px', height: total + 'px', transformOrigin: 'top', transform: 'scaleY(0)' }
+          : { left: P[0].x + 'px', top: P[0].y - 1 + 'px', width: total + 'px', height: '2px', transformOrigin: 'left', transform: 'scaleX(0)' });
+        fill.style.opacity = 1;
+        const sc = (v) => (vert ? `scaleY(${v})` : `scaleX(${v})`);
+        const at = (p) => `translate(${p.x}px,${p.y}px)`;
+        spark.style.transform = at(P[0]);
+        ns.forEach((n) => n.classList.remove('on'));
+        for (let i = 0; i < ns.length; i++) {
+          ns[i].classList.add('on');
+          await wait(650);
+          if (i === ns.length - 1) break;
+          const from = ((vert ? P[i].y : P[i].x) - (vert ? P[0].y : P[0].x)) / total;
+          const to = ((vert ? P[i + 1].y : P[i + 1].x) - (vert ? P[0].y : P[0].x)) / total;
+          spark.classList.add('is-on');
+          const d = 1300;
+          fill.animate([{ transform: sc(from) }, { transform: sc(to) }], { duration: d, easing: EASE, fill: 'forwards' });
+          await spark.animate([{ transform: at(P[i]) }, { transform: at(P[i + 1]) }], { duration: d, easing: EASE, fill: 'forwards' }).finished;
+          spark.classList.remove('is-on');
+        }
+        await wait(1800);
+        await fill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }).finished;
+        ns.forEach((n) => n.classList.remove('on'));
+        fill.getAnimations().forEach((a) => a.cancel());
+        fill.style.opacity = 0;
+        await wait(700);
+      }
+    })();
+  });
+
+  /* ——— прелоадер ——— */
+  const pre = document.querySelector('.preloader');
+  if (pre) {
+    const t0 = performance.now();
+    let fired = false;
+    const done = () => {
+      if (fired) return;
+      fired = true;
+      const left = Math.max(0, 900 - (performance.now() - t0));
+      setTimeout(() => { pre.classList.add('is-done'); setTimeout(() => pre.remove(), 900); }, left);
+    };
+    if (document.readyState === 'complete') done(); else addEventListener('load', done, { once: true });
+    setTimeout(done, 3500);
+  }
 
   /* ——— параллакс и бегущие ленты ——— */
   const par = [...document.querySelectorAll('[data-parallax]')];
