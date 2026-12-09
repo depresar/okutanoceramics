@@ -37,7 +37,7 @@
 
   /* ——— шапка ——— */
   const header = document.createElement('header');
-  header.className = 'header' + (home ? '' : ' header--solid');
+  header.className = 'header' + (home ? ' header--home' : ' header--solid');
   header.innerHTML = `
     <div class="header__bar">
       <a class="logo" href="index.html" aria-label="Окутано — на главную"><img src="assets/img/logo-okutano.png" alt="Окутано — интерьерная керамика" width="216" height="170"></a>
@@ -96,6 +96,7 @@
     const p = max > 0 ? Math.min(scrollY / max, 1) : 0;
     bar.style.strokeDashoffset = LEN * (1 - p);
     top.classList.toggle('is-on', scrollY > innerHeight * 0.6);
+    if (home) header.classList.toggle('is-solid', scrollY > 30);
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
