@@ -225,7 +225,7 @@
           <button class="btn" type="submit" data-via="tg">В Telegram</button>
           <button class="btn btn--ghost" type="submit" data-via="mail">На почту</button>
         </div>
-        <p class="form__note">Отправляя заказ, вы соглашаетесь с <a href="politika.html">политикой конфиденциальности</a>. Мы свяжемся с вами, подтвердим наличие и рассчитаем доставку СДЭК.</p>
+        <p class="form__note">Отправляя заказ, вы соглашаетесь с <a href="politika.html">политикой конфиденциальности</a>. Мы свяжемся с вами, подтвердим наличие и рассчитаем доставку.</p>
       </form>`;
   }
 
@@ -345,24 +345,57 @@
         ns.forEach((n) => n.classList.remove('on'));
         for (let i = 0; i < ns.length; i++) {
           ns[i].classList.add('on');
-          await wait(650);
+          await wait(350);
           if (i === ns.length - 1) break;
           const from = ((vert ? P[i].y : P[i].x) - (vert ? P[0].y : P[0].x)) / total;
           const to = ((vert ? P[i + 1].y : P[i + 1].x) - (vert ? P[0].y : P[0].x)) / total;
           spark.classList.add('is-on');
-          const d = 1300;
+          const d = 750;
           fill.animate([{ transform: sc(from) }, { transform: sc(to) }], { duration: d, easing: EASE, fill: 'forwards' });
           await spark.animate([{ transform: at(P[i]) }, { transform: at(P[i + 1]) }], { duration: d, easing: EASE, fill: 'forwards' }).finished;
           spark.classList.remove('is-on');
         }
-        await wait(1800);
-        await fill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }).finished;
+        await wait(1100);
+        await fill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }).finished;
         ns.forEach((n) => n.classList.remove('on'));
         fill.getAnimations().forEach((a) => a.cancel());
         fill.style.opacity = 0;
-        await wait(700);
+        await wait(400);
       }
     })();
+  });
+
+  /* ——— цифры плавно набегают ——— */
+  const countIO = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    countIO.unobserve(e.target);
+    const el = e.target, to = +el.dataset.countTo, dur = 1600, t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min((t - t0) / dur, 1), ease = 1 - Math.pow(1 - k, 4);
+      el.textContent = Math.round(to * ease);
+      el.style.opacity = 0.35 + 0.65 * ease;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = 0;
+    requestAnimationFrame(step);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('[data-count-to]').forEach((el) => countIO.observe(el));
+
+  /* ——— сменяющиеся слова (Ozon → СДЭК → Почта России) ——— */
+  document.querySelectorAll('.flip').forEach((el) => {
+    const words = el.dataset.words.split('|');
+    let i = 0;
+    setInterval(() => {
+      const old = el.querySelector('.flip__w');
+      i = (i + 1) % words.length;
+      const w = document.createElement('span');
+      w.className = 'flip__w is-enter';
+      w.textContent = words[i];
+      el.append(w);
+      old.classList.add('is-leave');
+      requestAnimationFrame(() => requestAnimationFrame(() => w.classList.remove('is-enter')));
+      setTimeout(() => old.remove(), 800);
+    }, 2600);
   });
 
   /* ——— прелоадер ——— */
