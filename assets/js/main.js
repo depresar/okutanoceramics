@@ -1,8 +1,8 @@
 /* ОКУТАНО — общий скрипт: шапка, меню, корзина, анимации */
 (() => {
   const CONTACTS = {
-    phone: '+7 952 383-14-29',
-    phoneHref: 'tel:+79523831429',
+    phone: '+7 981 279-66-85',
+    phoneHref: 'tel:+79812796685',
     email: 'okutanoceramics@yandex.ru',
     tg: 'https://t.me/okutanokz',
     vk: 'https://vk.com/okutano',
@@ -40,7 +40,7 @@
   header.className = 'header' + (home ? ' header--home' : ' header--solid');
   header.innerHTML = `
     <div class="header__bar">
-      <a class="logo" href="index.html" aria-label="Окутано — на главную"><img src="assets/img/logo-okutano.png" alt="Окутано — интерьерная керамика" width="216" height="170"></a>
+      <a class="logo" href="index.html" aria-label="Окутано — на главную"><img src="assets/img/logo-okutano.png" alt="Окутано — интерьерная керамика" width="216" height="170"><img class="logo__alt" src="assets/img/logo-okutano-honey.png" alt="" width="216" height="170" aria-hidden="true"></a>
       <nav class="nav">
         <a href="catalog.html" class="${page === 'catalog' ? 'is-active' : ''}">Каталог</a>
         <a href="${H}#about">Обо мне</a>

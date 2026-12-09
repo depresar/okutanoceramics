@@ -513,3 +513,16 @@ html,body{overflow-x:clip}
 .fact b span[data-count-to]{min-width:0}
 .fact b.flip{font-size:clamp(22px,2.5vw,36px);height:1.2em;margin-top:.45em}
 @media (max-width:760px){.fact b.flip{font-size:clamp(20px,6vw,26px);margin-top:.5em}}
+
+/* v5 */
+.hero__title .ln span{color:var(--honey)}
+.logo{position:relative}
+.logo__alt{position:absolute;left:0;top:50%;translate:0 -50%;opacity:0;transition:opacity .5s var(--ease)}
+.header--home:not(.is-solid) .logo img{filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+.header--home:not(.is-solid) .logo img:not(.logo__alt){opacity:0}
+.header--home:not(.is-solid) .logo .logo__alt{opacity:1}
+.logo img:not(.logo__alt){transition:opacity .5s var(--ease),filter .5s var(--ease)}
+.about__text .sign{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
+.about__text .sign b{font-size:clamp(26px,2.4vw,32px);line-height:1.1;white-space:nowrap;color:var(--wine)}
+.about__text .sign span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)}
+.about__main img{object-position:50% 30%}
