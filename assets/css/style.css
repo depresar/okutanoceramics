@@ -526,3 +526,18 @@ html,body{overflow-x:clip}
 .about__text .sign b{font-size:clamp(26px,2.4vw,32px);line-height:1.1;white-space:nowrap;color:var(--wine)}
 .about__text .sign span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)}
 .about__main img{object-position:50% 30%}
+
+/* v6: блок «Обо мне» без второго фото, ровные отступы */
+.about__grid{align-items:center}
+.about__text .eyebrow{margin-bottom:0}
+.about__text .h-l{margin:14px 0 28px}
+.about__text p{margin:0 0 16px}
+.about__text p:last-of-type{margin-bottom:0}
+@media (max-width:900px){
+  .about__grid{gap:44px}
+  .about__media{margin:0}
+  .about__main{aspect-ratio:4/5}
+  .about__rings{width:90px;left:-14px;top:-28px}
+  .about__text .h-l{margin:12px 0 22px}
+  .about__text .sign{margin-top:28px;padding-top:22px}
+}

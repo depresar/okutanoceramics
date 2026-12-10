@@ -110,7 +110,7 @@
       <div class="footer__top">
         <div class="footer__brand">
           <a class="logo logo--light" href="index.html"><img src="assets/img/logo-okutano.png" alt="Окутано — интерьерная керамика" width="216" height="170"></a>
-          <p>Мастерская интерьерной керамики. Вазы, кашпо и горшки ручной работы — и мастер-классы, где вы сделаете свои.</p>
+          <p>Мастерская интерьерной керамики. Вазы, кашпо и горшки ручной работы.</p>
           ${socials()}
         </div>
         <div>
@@ -395,7 +395,7 @@
       old.classList.add('is-leave');
       requestAnimationFrame(() => requestAnimationFrame(() => w.classList.remove('is-enter')));
       setTimeout(() => old.remove(), 800);
-    }, 2600);
+    }, 1800);
   });
 
   /* ——— прелоадер ——— */
